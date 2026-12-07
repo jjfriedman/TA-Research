@@ -22,7 +22,7 @@ file.edit("~/.Rprofile") #Opens the Rprofile file. You will need to copy and pas
 #Query String: Modify the variables below to adjust query
 QueryEntity = "sources" #Entity
 QueryISSN = c(
-              "2292-1141" #Default is USURJ
+  "2292-1141" #Default is USURJ
 ) #List ISSNs here in quotes separated by commas
 
 #This code uses the query variables above to call the OpenAlex API
@@ -58,22 +58,23 @@ FilterColumns = c(
   'ids', 
   'societies', 
   'alternate_titles', 
-  'counts_by_year', 
   'topics'
 )
 
 
 #Generate initial sources list
 ISSN_FilteredSources <- ISSN_Sources %>% select(-any_of(FilterColumns)) #Removes columns indicated above
-ISSN_FilteredSourcesOnly <- ISSN_FilteredSources %>% select(-any_of(c("issn","apc_prices"))) #Removes nested data authorships/apc for a clean works list for export
+ISSN_FilteredSources_Counts <- unnest(ISSN_FilteredSources, counts_by_year, names_sep = "_")
+ISSN_FilteredSourcesOnly <- ISSN_FilteredSources_Counts %>% select(-any_of(c("issn","apc_prices"))) #Removes nested data authorships/apc for a clean works list for export
 ISSN_OASourcesOnly <- filter(ISSN_FilteredSourcesOnly,is_oa == TRUE) #Generate OA works list
 
 #Generate All ISSN list
-ISSN_AllISSNs <- unnest(ISSN_FilteredSources, issn, names_sep = "_") #Unnests ISSNs so that all ISSNs are listed
-ISSN_AllISSNsOnly <- ISSN_AllISSNs %>% select(!"apc_prices") #Removes nested data affiliations and apc for a clean authors list for export
+ISSN_AllISSNs <- unnest(ISSN_FilteredSources_Counts, issn, names_sep = "_") #Unnests ISSNs so that all ISSNs are listed
+ISSN_AllISSNsOnly <- ISSN_AllISSNs %>% select(-any_of(c("apc_prices"))) #Removes nested data affiliations and apc for a clean authors list for export
 
 #Generate All ISSNs All APCs list
 ISSN_AllAPCsAllISSNs <- unnest(ISSN_AllISSNs, apc_prices, names_sep = "_") #Unnests affiliations so that all affiliations are listed
+#ISSN_AllAPCsALLISSNs_NoCounts <- ISSN_AllAPCsAllISSNs %>% select(!"counts_by_year")
 
 #Structure data for Excel
 
