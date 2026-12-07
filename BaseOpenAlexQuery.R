@@ -82,6 +82,9 @@ FilterColumns = c(
   'sustainable_development_goals'
 )
 
+# Convert OpenAlex Institution Query string into a vector for filtering, needed with multiple institutions:
+InstitutionIDs <- strsplit(QueryInstitution_OpenAlex_ID, "\\|")[[1]]
+
 #Generate initial works list
 Institutional_FilteredWorks <- Institutional_Works %>% select(-any_of(FilterColumns)) #Removes columns indicated above
 Institutional_FilteredWorksOnly <- Institutional_FilteredWorks %>% select(-any_of(c("authorships","apc"))) #Removes nested data authorships/apc for a clean works list for export
@@ -95,7 +98,7 @@ Institutional_AllAuthorsOnly <- Institutional_AllAuthors %>% select(-any_of(c("a
 #Generate affiliations list
 AllAuthorAffiliations <- unnest(Institutional_AllAuthors, authorships_affiliations, names_sep = "_") #Unnests affiliations so that all affiliations are listed
 AllAuthorAffiliations_NoAPC <- AllAuthorAffiliations %>% select(!"apc") #Removes APC data for clean export
-Institutional_AuthorsOnly <- filter(AllAuthorAffiliations_NoAPC, authorships_affiliations_id == paste0("https://openalex.org/", QueryInstitution_OpenAlex_ID)) #Filters affiliations to institution only
+Institutional_AuthorsOnly <- filter(AllAuthorAffiliations_NoAPC, authorships_affiliations_id == paste0("https://openalex.org/", InstitutionIDs)) #Filters affiliations to institution only
 Institutional_GoldHybridAuthorsOnly <- filter(Institutional_AuthorsOnly, oa_status == "gold" | oa_status == "hybrid")
 
 #Generate corresponding authors list
@@ -104,7 +107,7 @@ Corresponding_AuthorsAffilations <- unnest(Corresponding_only, authorships_affil
 Corresponding_AuthorsAffilations_NoAPC <- Corresponding_AuthorsAffilations %>% select(!"apc") #Removes APC data for clean export
 
 #Generate institutional corresponding authors list
-Institutional_CorrespondingAuthors <- filter(Corresponding_AuthorsAffilations, authorships_affiliations_id == paste0("https://openalex.org/", QueryInstitution_OpenAlex_ID)) #Filters corresponding authors list for institutional list
+Institutional_CorrespondingAuthors <- filter(Corresponding_AuthorsAffilations, authorships_affiliations_id == paste0("https://openalex.org/", InstitutionIDs)) #Filters corresponding authors list for institutional list
 Institutional_CorrespondingAuthors_NoAPC <- Institutional_CorrespondingAuthors %>% select(!"apc") #Removes APC data for clean export
 Institutional_GoldHybrid_CorrespondingAuthors_NoAPC <- filter(Institutional_CorrespondingAuthors_NoAPC, oa_status == "gold" | oa_status == "hybrid") #Filters institutional corresponding authors list for gold and hybrid only
 
